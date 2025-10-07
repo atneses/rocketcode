@@ -4,6 +4,8 @@ services:
           context: .
           dockerfile: Dockerfile
         image: rocket:1
+        env_file:
+          - .env
         depends_on:
           db:
             condition: service_healthy
@@ -33,3 +35,8 @@ services:
           timeout: 10s
         ports:
           - 5433:5432
+        volumes:
+          - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
