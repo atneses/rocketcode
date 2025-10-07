@@ -4,13 +4,18 @@ services:
           context: .
           dockerfile: Dockerfile
         image: rocket:1
+        depends_on:
+          db:
+            condition: service_healthy
+            restart: true
         container_name: rocket
         working_dir: /app/
         ports:
           - 8000:8000
         volumes:
           - .:/app
-        command: fastapi dev main.py --host 0.0.0.0 --port 8000 --reload
+        command: >
+          sh -c "alembic upgrade head && fastapi dev main.py --host 0.0.0.0 --port 8000 --reload"
 
     db:
         image: postgres:13
@@ -19,5 +24,12 @@ services:
           POSTGRES_USER: rocketuser
           POSTGRES_PASSWORD: rootpassword
           POSTGRES_DB: rocketdb
+        # Health check to ensure Postgres is ready before the web service tries to connect
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+          interval: 1s
+          retries: 3
+          start_period: 10s
+          timeout: 10s
         ports:
           - 5433:5432
