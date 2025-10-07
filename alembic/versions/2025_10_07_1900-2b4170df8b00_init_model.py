@@ -19,13 +19,13 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
-ARTICLE_TABLE_NAME = "article"
+ARTICLES_TABLE_NAME = "articles"
 
 
 def upgrade() -> None:
     """Upgrade schema."""
     op.create_table(
-        ARTICLE_TABLE_NAME,
+        ARTICLES_TABLE_NAME,
         sa.Column("id", sa.Integer, primary_key=True, autoincrement=True),
         sa.Column("title", sa.String(length=255), nullable=False, unique=True),
         sa.Column("body", sa.Text, nullable=False),
@@ -49,4 +49,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-    op.drop_table(ARTICLE_TABLE_NAME)
+    op.drop_table(ARTICLES_TABLE_NAME)
