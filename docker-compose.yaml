@@ -1,0 +1,21 @@
+services:
+    web:
+        build:
+          context: .
+          dockerfile: Dockerfile
+        image: rocket:1
+        container_name: rocket
+        working_dir: /app/
+        ports:
+          - 8000:8000
+        command: tail -f /dev/null
+
+    db:
+        image: postgres:13
+        container_name: db
+        environment:
+          POSTGRES_USER: rocketuser
+          POSTGRES_PASSWORD: rootpassword
+          POSTGRES_DB: rocketdb
+        ports:
+          - 5433:5433
