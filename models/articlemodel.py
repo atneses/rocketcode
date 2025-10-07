@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, DateTime, ARRAY
+from datetime import UTC, datetime
+
+from sqlalchemy import ARRAY, Column, DateTime, Integer, String
+
 from .base import Base
-from datetime import datetime, UTC
 
 
 class ArticleModel(Base):

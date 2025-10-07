@@ -1,10 +1,10 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, status
 from fastapi.params import Depends
 from sqlalchemy.orm import Session
-from fastapi import status
+
+from db import get_db
 from models.articlemodel import ArticleModel
 from schemas.article import ArticleSchema
-from db import get_db
 
 app = FastAPI()
 
