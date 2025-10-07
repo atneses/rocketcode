@@ -9,8 +9,8 @@ class ArticleSchema(BaseModel):
     body: str
     tags: List[str]
     author: str
-    created_at = datetime
-    updated_at = datetime
+    created_at: datetime
+    updated_at: datetime
     published_at: datetime
 
     class Config:
