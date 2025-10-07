@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, ARRAY
 from .base import Base
-from datetime import datetime
+from datetime import datetime, UTC
 
 
 class ArticleModel(Base):
@@ -11,4 +11,6 @@ class ArticleModel(Base):
     body = Column(String, nullable=False)
     tags = Column(ARRAY(String))
     author = Column(String, nullable=False)
-    published_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now(UTC))
+    updated_at = Column(DateTime, default=datetime.now(UTC))
+    published_at = Column(DateTime, default=datetime.now(UTC))
