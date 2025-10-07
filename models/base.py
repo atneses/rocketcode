@@ -1,7 +1,3 @@
-from datetime import datetime
-from pydantic import BaseModel
+from sqlalchemy.orm import declarative_base
 
-
-class Base(BaseModel):
-    created_at: datetime
-    updated_at: datetime
+Base = declarative_base()
