@@ -30,10 +30,7 @@ def get_article(article_id: int, db: Session = Depends(get_db)):
     if not article:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
 
-    set_article_in_cache(
-        article_id=article_id,
-        article_data=ArticleSchema.model_validate(model_to_dict(article)),
-    )
+    set_article_in_cache(article_id=article_id, article_data=model_to_dict(article))
     return article
 
 

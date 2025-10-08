@@ -1,5 +1,5 @@
 import json
-from typing import Optional
+from typing import Dict, Optional
 
 from client import Client
 from schemas.article import ArticleSchema
@@ -24,14 +24,14 @@ def get_article_from_cache(
 
 def set_article_in_cache(
     article_id: int,
-    article_data: ArticleSchema,
+    article_data: Dict[str, str],
     client: Optional[Client] = None,
     ttl=60,
 ) -> None:
     if client is None:
         client = Client()
 
-    client.set(article_id, article_data.model_dump_json(), ex=ttl)
+    client.set(article_id, json.dumps(article_data), ex=ttl)
 
 
 def invalidate_article_in_cache(
