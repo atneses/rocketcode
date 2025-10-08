@@ -5,8 +5,10 @@ from fastapi.params import Depends
 from sqlalchemy import desc, or_
 from sqlalchemy.orm import Session
 
+from cache import get_article_from_cache, set_article_in_cache
 from db import get_db
 from models.articlemodel import ArticleModel
+from models.base import model_to_dict
 from schemas.article import ArticleSchema, ArticleUpdateSchema
 
 app = FastAPI()
@@ -14,9 +16,20 @@ app = FastAPI()
 
 @app.get("/articles/{article_id}", status_code=status.HTTP_200_OK)
 def get_article(article_id: int, db: Session = Depends(get_db)):
+    article_from_cache = get_article_from_cache(article_id=article_id)
+
+    if article_from_cache:
+        return article_from_cache
+
     article = db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
+
     if not article:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
+
+    set_article_in_cache(
+        article_id=article_id,
+        article_data=ArticleSchema.model_validate(model_to_dict(article)),
+    )
     return article
 
 
