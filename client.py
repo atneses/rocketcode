@@ -1,8 +1,15 @@
+import os
 from abc import ABC, abstractmethod
 
 import redis
+from dotenv import load_dotenv
+
+load_dotenv()
 
 DEFAULT_TTL = 60
+REDIS_HOST = os.getenv("REDIS_HOST", default="redis")
+REDIS_PORT = os.getenv("REDIS_PORT", default="6379")
+REDIS_DB = os.getenv("REDIS_DB", default="0")
 
 
 class AbstractClient(ABC):
@@ -20,7 +27,12 @@ class AbstractClient(ABC):
 
 
 class Client(AbstractClient):
-    def __init__(self, host: str = "redis", port: int = 6379, db: int = 0):
+    def __init__(
+        self,
+        host: str = REDIS_HOST,
+        port: int = REDIS_PORT,
+        db: int = REDIS_DB,
+    ):
         self.client = redis.Redis(host=host, port=port, db=db)
 
     def get(self, key: int) -> str | None:
