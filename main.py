@@ -1,5 +1,8 @@
-from fastapi import FastAPI, HTTPException, status
+from typing import List
+
+from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.params import Depends
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from db import get_db
@@ -10,14 +13,37 @@ app = FastAPI()
 
 
 @app.get("/articles/{article_id}")
-def get_articles(article_id: int, db: Session = Depends(get_db)):
+def get_article(article_id: int, db: Session = Depends(get_db)):
     article = db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
     if not article:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
     return article
 
 
-@app.post("/articles}", status_code=status.HTTP_201_CREATED)
+@app.get("/articles")
+def get_articles(
+    author: str = None,
+    tags: List[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    filters = []
+
+    if author:
+        filters.append(ArticleModel.author.icontains(author))
+
+    if tags:
+        tag_filters = [ArticleModel.tags.any(tag) for tag in tags]
+        filters.append(or_(*tag_filters))
+
+    if filters:
+        articles = db.query(ArticleModel).filter(or_(*filters)).all()
+    else:
+        articles = db.query(ArticleModel).all()
+
+    return articles
+
+
+@app.post("/articles", status_code=status.HTTP_201_CREATED)
 def post_article(article: ArticleSchema, db: Session = Depends(get_db)):
     article = ArticleModel(**article.model_dump())
 
