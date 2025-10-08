@@ -77,3 +77,14 @@ def update_article(
     db.commit()
     db.refresh(current_article)
     return current_article
+
+
+@app.delete("/articles/{article_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_article(article_id: int, db: Session = Depends(get_db)):
+    article = db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
+    if not article:
+        raise HTTPException(status_code=404, detail="Artículo no encontrado")
+
+    db.delete(article)
+    db.commit()
+    return None
