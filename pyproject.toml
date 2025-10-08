@@ -4,3 +4,11 @@ profile = "black"
 [tool.ruff]
 line-length = 88
 extend-select = ["I"]
+
+# pyproject.toml
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
