@@ -15,3 +15,14 @@ class ArticleSchema(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class ArticleUpdateSchema(BaseModel):
+    title: Optional[str] = None
+    body: Optional[str] = None
+    tags: Optional[List[str]] = None
+    author: Optional[str] = None
+    published_at: Optional[datetime] = None
+
+    class Config:
+        orm_mode = True
