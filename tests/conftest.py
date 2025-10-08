@@ -57,3 +57,8 @@ def article_data_iso_format() -> Dict[str, str]:
 @pytest.fixture
 def dummy_article_schema() -> ArticleSchema:
     return ArticleSchema(**article_data)
+
+
+@pytest.fixture
+def article_data_fixture() -> Dict[str, str]:
+    return article_data

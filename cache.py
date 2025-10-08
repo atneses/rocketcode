@@ -3,6 +3,7 @@ from typing import Dict, Optional
 
 from client import Client
 from schemas.article import ArticleSchema
+from utils import serialize_date_time
 
 
 def get_article_from_cache(
@@ -31,7 +32,9 @@ def set_article_in_cache(
     if client is None:
         client = Client()
 
-    client.set(article_id, json.dumps(article_data), ex=ttl)
+    client.set(
+        article_id, json.dumps(article_data, default=serialize_date_time), ex=ttl
+    )
 
 
 def invalidate_article_in_cache(
