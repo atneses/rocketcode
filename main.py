@@ -2,7 +2,7 @@ from typing import List
 
 from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.params import Depends
-from sqlalchemy import or_
+from sqlalchemy import desc, or_
 from sqlalchemy.orm import Session
 
 from db import get_db
@@ -28,6 +28,8 @@ def get_articles(
 ):
     filters = []
 
+    query = db.query(ArticleModel)
+
     if author:
         filters.append(ArticleModel.author.icontains(author))
 
@@ -36,11 +38,9 @@ def get_articles(
         filters.append(or_(*tag_filters))
 
     if filters:
-        articles = db.query(ArticleModel).filter(or_(*filters)).all()
-    else:
-        articles = db.query(ArticleModel).all()
+        query = query.filter(or_(*filters))
 
-    return articles
+    return query.order_by(desc(ArticleModel.published_at)).all()
 
 
 @app.post("/articles", status_code=status.HTTP_201_CREATED)
