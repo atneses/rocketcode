@@ -1,0 +1,44 @@
+import json
+from typing import Optional
+
+from client import Client
+from schemas.article import ArticleSchema
+
+
+def get_article_from_cache(
+    article_id: int,
+    client: Optional[Client] = None,
+) -> Optional[ArticleSchema]:
+    if client is None:
+        client = Client()
+
+    data = client.get(article_id)
+
+    if data is None:
+        return None
+
+    json_data = json.loads(data)
+
+    return ArticleSchema(**json_data)
+
+
+def set_article_in_cache(
+    article_id: int,
+    article_data: ArticleSchema,
+    client: Optional[Client] = None,
+    ttl=60,
+) -> None:
+    if client is None:
+        client = Client()
+
+    client.set(article_id, article_data.model_dump_json(), ex=ttl)
+
+
+def invalidate_article_in_cache(
+    article_id: int,
+    client: Optional[Client] = None,
+) -> None:
+    if client is None:
+        client = Client()
+
+    client.invalidate(article_id)
