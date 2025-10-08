@@ -5,7 +5,11 @@ from fastapi.params import Depends
 from sqlalchemy import desc, or_
 from sqlalchemy.orm import Session
 
-from cache import get_article_from_cache, set_article_in_cache
+from cache import (
+    get_article_from_cache,
+    invalidate_article_in_cache,
+    set_article_in_cache,
+)
 from db import get_db
 from models.articlemodel import ArticleModel
 from models.base import model_to_dict
@@ -89,6 +93,7 @@ def update_article(
 
     db.commit()
     db.refresh(current_article)
+    invalidate_article_in_cache(article_id=article_id)
     return current_article
 
 
@@ -100,4 +105,5 @@ def delete_article(article_id: int, db: Session = Depends(get_db)):
 
     db.delete(article)
     db.commit()
+    invalidate_article_in_cache(article_id=article_id)
     return None
