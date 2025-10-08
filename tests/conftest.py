@@ -1,11 +1,13 @@
 from copy import deepcopy
 from datetime import UTC, datetime
+from typing import Dict
 from unittest.mock import MagicMock
 
 import pytest
 from sqlalchemy import ARRAY, Column, DateTime, Integer, String
 
 from models.base import Base
+from schemas.article import ArticleSchema
 
 article_data = {
     "id": 1,
@@ -33,7 +35,7 @@ class ArticleDummyModel(Base):
 
 
 @pytest.fixture
-def get_dummy_model_instance():
+def get_dummy_model_instance() -> ArticleDummyModel:
     return ArticleDummyModel(**article_data)
 
 
@@ -43,7 +45,7 @@ def mock_client():
 
 
 @pytest.fixture
-def article_data_iso_format():
+def article_data_iso_format() -> Dict[str, str]:
     data = deepcopy(article_data)
     data["published_at"] = data["published_at"].isoformat()
     data["created_at"] = data["created_at"].isoformat()
@@ -53,5 +55,5 @@ def article_data_iso_format():
 
 
 @pytest.fixture
-def dummy_article_schema():
-    pass
+def dummy_article_schema() -> ArticleSchema:
+    return ArticleSchema(**article_data)
