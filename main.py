@@ -24,6 +24,8 @@ def get_article(article_id: int, db: Session = Depends(get_db)):
 def get_articles(
     author: str = None,
     tags: List[str] = Query(default=None),
+    skip: int = 0,
+    limit: int = 10,
     db: Session = Depends(get_db),
 ):
     filters = []
@@ -40,7 +42,9 @@ def get_articles(
     if filters:
         query = query.filter(or_(*filters))
 
-    return query.order_by(desc(ArticleModel.published_at)).all()
+    return (
+        query.order_by(desc(ArticleModel.published_at)).offset(skip).limit(limit).all()
+    )
 
 
 @app.post("/articles", status_code=status.HTTP_201_CREATED)
