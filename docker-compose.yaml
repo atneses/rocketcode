@@ -11,7 +11,8 @@ services:
             condition: service_healthy
             restart: true
           redis:
-            condition: service_started
+            condition: service_healthy
+            restart: true
         container_name: rocket
         working_dir: /app/
         ports:
@@ -33,7 +34,7 @@ services:
           test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
           interval: 1s
           retries: 3
-          start_period: 10s
+          start_period: 5s
           timeout: 10s
         ports:
           - 5433:5432
@@ -44,6 +45,13 @@ services:
         container_name: redis
         ports:
           - 6379:6379
+        healthcheck:
+          test: ["CMD", "redis-cli", "ping"]
+          interval: 1s
+          retries: 3
+          start_period: 5s
+          timeout: 10s
+
 
 volumes:
   postgres_data:
