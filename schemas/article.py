@@ -1,7 +1,7 @@
-from datetime import datetime
-from typing import List
+from datetime import UTC, datetime
+from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ArticleSchema(BaseModel):
@@ -9,8 +9,8 @@ class ArticleSchema(BaseModel):
     body: str
     tags: List[str]
     author: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(UTC))
     published_at: datetime
 
     class Config:
