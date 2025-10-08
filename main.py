@@ -7,12 +7,12 @@ from sqlalchemy.orm import Session
 
 from db import get_db
 from models.articlemodel import ArticleModel
-from schemas.article import ArticleSchema
+from schemas.article import ArticleSchema, ArticleUpdateSchema
 
 app = FastAPI()
 
 
-@app.get("/articles/{article_id}")
+@app.get("/articles/{article_id}", status_code=status.HTTP_200_OK)
 def get_article(article_id: int, db: Session = Depends(get_db)):
     article = db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
     if not article:
@@ -20,7 +20,7 @@ def get_article(article_id: int, db: Session = Depends(get_db)):
     return article
 
 
-@app.get("/articles")
+@app.get("/articles", status_code=status.HTTP_200_OK)
 def get_articles(
     author: str = None,
     tags: List[str] = Query(default=None),
@@ -55,3 +55,25 @@ def post_article(article: ArticleSchema, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(article)
     return article
+
+
+@app.put("/articles/{article_id}", status_code=status.HTTP_200_OK)
+def update_article(
+    article_id: int,
+    article: ArticleUpdateSchema,
+    db: Session = Depends(get_db),
+):
+    current_article = (
+        db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
+    )
+
+    if not current_article:
+        raise HTTPException(status_code=404, detail=f'Article "{article_id}" not found')
+
+    for key, value in article.model_dump().items():
+        if value:
+            setattr(current_article, key, value)
+
+    db.commit()
+    db.refresh(current_article)
+    return current_article
