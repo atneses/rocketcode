@@ -15,8 +15,9 @@ from models.articlemodel import ArticleModel
 from models.base import model_to_dict
 from query_params import ArticleFilterParams, CommonArticleQueryParams, PaginationParams
 from schemas.article import ArticleSchema, ArticleUpdateSchema
+from utils import handle_api_key
 
-app = FastAPI()
+app = FastAPI(dependencies=[Depends(handle_api_key)])
 
 
 @app.get("/articles/{article_id}", status_code=status.HTTP_200_OK)
