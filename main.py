@@ -1,6 +1,6 @@
-from typing import List
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, status
+from fastapi import FastAPI, HTTPException, status
 from fastapi.params import Depends
 from sqlalchemy import desc, or_
 from sqlalchemy.orm import Session
@@ -13,51 +13,60 @@ from cache import (
 from db import get_db
 from models.articlemodel import ArticleModel
 from models.base import model_to_dict
+from query_params import ArticleFilterParams, CommonArticleQueryParams, PaginationParams
 from schemas.article import ArticleSchema, ArticleUpdateSchema
 
 app = FastAPI()
 
 
 @app.get("/articles/{article_id}", status_code=status.HTTP_200_OK)
-def get_article(article_id: int, db: Session = Depends(get_db)):
-    article_from_cache = get_article_from_cache(article_id=article_id)
+def get_article(
+    article_params: Annotated[CommonArticleQueryParams, Depends()],
+    db: Session = Depends(get_db),
+):
+    article_from_cache = get_article_from_cache(article_id=article_params.pk)
 
     if article_from_cache:
         return article_from_cache
 
-    article = db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
+    article = (
+        db.query(ArticleModel).filter(ArticleModel.id == article_params.pk).first()
+    )
 
     if not article:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
 
-    set_article_in_cache(article_id=article_id, article_data=model_to_dict(article))
+    set_article_in_cache(
+        article_id=article_params.pk, article_data=model_to_dict(article)
+    )
     return article
 
 
 @app.get("/articles", status_code=status.HTTP_200_OK)
 def get_articles(
-    author: str = None,
-    tags: List[str] = Query(default=None),
-    skip: int = 0,
-    limit: int = 10,
+    article_filters: Annotated[ArticleFilterParams, Depends()],
+    pagination_params: Annotated[PaginationParams, Depends()],
     db: Session = Depends(get_db),
 ):
     filters = []
 
     query = db.query(ArticleModel)
 
-    if author:
-        filters.append(ArticleModel.author.icontains(author))
+    if article_filters.author:
+        filters.append(ArticleModel.author.icontains(article_filters.author))
 
-    if tags:
-        tag_filters = [ArticleModel.tags.any(tag) for tag in tags]
+    if article_filters.tags:
+        tag_filters = [ArticleModel.tags.any(tag) for tag in article_filters.tags]
         filters.append(or_(*tag_filters))
 
     if filters:
         query = query.filter(or_(*filters))
 
     return (
-        query.order_by(desc(ArticleModel.published_at)).offset(skip).limit(limit).all()
+        query.order_by(desc(ArticleModel.published_at))
+        .offset(pagination_params.skip)
+        .limit(pagination_params.limit)
+        .all()
     )
 
 
@@ -73,16 +82,18 @@ def post_article(article: ArticleSchema, db: Session = Depends(get_db)):
 
 @app.put("/articles/{article_id}", status_code=status.HTTP_200_OK)
 def update_article(
-    article_id: int,
+    article_params: Annotated[CommonArticleQueryParams, Depends()],
     article: ArticleUpdateSchema,
     db: Session = Depends(get_db),
 ):
     current_article = (
-        db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
+        db.query(ArticleModel).filter(ArticleModel.id == article_params.pk).first()
     )
 
     if not current_article:
-        raise HTTPException(status_code=404, detail=f'Article "{article_id}" not found')
+        raise HTTPException(
+            status_code=404, detail=f'Article "{article_params.pk}" not found'
+        )
 
     for key, value in article.model_dump().items():
         if value:
@@ -90,17 +101,22 @@ def update_article(
 
     db.commit()
     db.refresh(current_article)
-    invalidate_article_in_cache(article_id=article_id)
+    invalidate_article_in_cache(article_id=article_params.pk)
     return current_article
 
 
 @app.delete("/articles/{article_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_article(article_id: int, db: Session = Depends(get_db)):
-    article = db.query(ArticleModel).filter(ArticleModel.id == article_id).first()
+def delete_article(
+    article_params: Annotated[CommonArticleQueryParams, Depends()],
+    db: Session = Depends(get_db),
+):
+    article = (
+        db.query(ArticleModel).filter(ArticleModel.id == article_params.pk).first()
+    )
     if not article:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
 
     db.delete(article)
     db.commit()
-    invalidate_article_in_cache(article_id=article_id)
+    invalidate_article_in_cache(article_id=article_params.pk)
     return None
